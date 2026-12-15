@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffe4ec">
+<title>粉白番茄钟</title>
+<style>
+:root {
+  --pink: #fa799c;
+  --petal: #fff0f4;
+  --ink: #65444d;
+  --muted: #996b79;
+  --berry: #dc5078;
+  --white: #fff;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: radial-gradient(circle,#fff9 1.55px,transparent 1.8px) 0 0/28px 28px, #ffe4ec;
+  color: var(--ink);
+  font: 500 16px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main { width: min(100%,444px); container-type: inline-size }
+svg { display: block }
+.bunny { width: 72%; margin: 0 auto -5.1%; position: relative; pointer-events: none }
+.card {
+  background: var(--white);
+  border-radius: 10cqw;
+  padding: 10.6cqw 10cqw 7.5cqw;
+  box-shadow: 0 6px 0 #ffccda, 0 19px 38px #df74931f;
+  text-align: center;
+}
+button {
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  padding: 0;
+  border: 0;
+  border-radius: 100px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .16s, background .16s, box-shadow .16s;
+}
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px }
+.modes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 5px;
+  background: var(--petal);
+  border-radius: 100px;
+  color: var(--muted);
+  font-size: clamp(14px,3.7cqw,17px);
+}
+.modes button { height: max(38px,9.4cqw) }
+.modes [aria-pressed=true] { background: var(--pink); color: white; box-shadow: 0 3px 7px #ec7b9c33 }
+.timer { margin: 9.6cqw auto 0; width: 94%; position: relative }
+#edit { position: absolute; inset: 0; width: 100%; border-radius: 12px; color: var(--berry) }
+#edit svg { position: absolute; box-sizing: content-box; width: 4.2cqw; padding: 3.5cqw; right: -9cqw; top: -8cqw }
+#edit:disabled { cursor: default; visibility: hidden }
+dialog {
+  width: min(340px, 90vw);
+  padding: 28px 22px 22px;
+  border: 0;
+  border-radius: 30px;
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 6px 0 #ffccda, 0 18px 40px #65444d24;
+}
+dialog::backdrop { background: #65444d45 }
+dialog h2 { font-size: 21px; margin: 0 0 18px }
+dialog p { font-size: 14px; color: var(--muted); margin: 12px 0 20px }
+#minutes {
+  font: 600 36px/1.4 system-ui, sans-serif;
+  color: var(--ink);
+  text-align: center;
+  border: 2px solid #ffc4d3;
+  border-radius: 16px;
+  width: 108px;
+  background: var(--petal);
+  appearance: textfield;
+}
+#minutes:focus { outline: 2px solid var(--pink); outline-offset: 2px }
+#minutes::-webkit-inner-spin-button, #minutes::-webkit-outer-spin-button { appearance: none }
+.actions { display: flex; gap: 12px }
+.actions button { flex: 1; height: 46px; background: var(--petal); color: var(--muted) }
+.actions button[type=submit] { background: var(--pink); color: white }
+#clock { width: 100%; overflow: visible }
+.track {
+  margin: 6.8cqw auto 9.5cqw;
+  height: 1.8cqw;
+  width: 92%;
+  border-radius: 30px;
+  background: var(--petal);
+}
+#fill {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #ffacc1;
+  border-radius: inherit;
+}
+.heart {
+  width: 6.4cqw;
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translate(50%,-50%);
+  fill: var(--pink);
+  stroke: white;
+  stroke-width: 1.7;
+}
+.controls { display: flex; align-items: center; justify-content: space-between }
+.controls button { display: inline-flex; align-items: center; justify-content: center }
+.round {
+  background: var(--petal);
+  color: var(--berry);
+  width: max(44px,12.6cqw);
+  aspect-ratio: 1;
+}
+.round svg { width: 46% }
+#toggle {
+  background: var(--pink);
+  color: white;
+  height: max(52px,14cqw);
+  width: 57%;
+  gap: 2.4cqw;
+  font-size: max(18px,4.8cqw);
+  letter-spacing: .08em;
+  box-shadow: 0 4px 0 #e86287,0 8px 14px #f3789b33;
+}
+#toggle svg { width: 1em }
+@media (hover:hover) {
+  button:hover { transform: translateY(-2px) }
+  .modes button[aria-pressed=false]:hover,.round:hover { background: #ffe0ea }
+}
+button:active, #toggle:active { transform: translateY(2px); box-shadow: none }
+.today {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6cqw;
+  margin-top: 7.8cqw;
+  color: var(--muted);
+  font-size: max(14px,3.5cqw);
+}
+.today svg { width: max(20px,5.3cqw) }
+.today strong { color: var(--berry); font-size: 1.15em; font-variant-numeric: tabular-nums }
+[hidden], #pause, .mute, .rest, .sleep { display: none }
+.running #play, .silent .waves, .break .awake { display: none }
+.running #pause, .silent .mute, .break .sleep, .break .rest { display: block }
+.running .heart { animation: pulse 2s ease-in-out infinite }
+@keyframes pulse { 50% { transform: translate(50%,-50%) scale(.86) } }
+@media (max-height:630px) and (min-width:440px) {
+  main { width: min(390px, 72svh); min-width: 315px }
+  body { padding-block: 12px }
+}
+@media (prefers-reduced-motion:reduce) {
+  *, .running .heart { transition: none; animation: none }
+}
+</style>
+</head>
+<body>
+<main aria-label="粉白番茄钟">
+  <svg class="bunny" viewBox="0 0 320 160" aria-hidden="true">
+    <defs>
+      <g id="tomato" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 15C3 7 10 5 16 7C24 4 30 9 29 17C28 25 22 28 15 28C8 28 2 23 3 15Z" fill="#ff8299" stroke="#994f60" stroke-width="1.8"/>
+        <path d="M16 7Q15 4 17 2M16 7Q11 4 9 8L14 8L13 11L17 9L21 11L20 8L24 8Q21 5 16 7" fill="#a6cf93" stroke="#658362" stroke-width="1.7"/>
+        <path d="M7 16Q7 13 9 12" stroke="#ffe6ec" stroke-width="2.5" fill="none"/>
+      </g>
+      <path id="spark" d="M0-11Q1-2 8 0Q1 1 0 11Q-1 2-8 0Q-1-2 0-11Z" fill="#fff" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+      <path id="love" d="M0 8C-21-4 -4-14 0-5C5-14 20-3 0 8" fill="#ff99b6"/>
+    </defs>
+    <use href="#spark" transform="translate(33 104) scale(.82)"/>
+    <use href="#love" transform="translate(63 68) rotate(-17) scale(1.1)"/>
+    <use href="#love" transform="translate(273 96) rotate(17) scale(.87)"/>
+    <use href="#spark" transform="translate(251 55)"/>
+    <g stroke="#80535b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M102 139C77 128 88 82 119 66C111 47 100 11 118 6C138 0 146 40 149 57Q160 55 172 57C175 33 186 0 203 6C220 12 209 49 201 66C235 83 242 129 218 139" fill="white"/>
+      <path fill="#ffc4d3" stroke="none" d="M126 57Q110 15 122 17Q131 17 139 54Z M182 54Q190 15 199 17Q209 20 194 58Z"/>
+      <g fill="#ffbfce" stroke="none">
+        <ellipse cx="118" cy="115" rx="12" ry="7"/><ellipse cx="202" cy="115" rx="12" ry="7"/>
+      </g>
+      <g class="awake" fill="#65444d" stroke="none">
+        <ellipse cx="131" cy="102" rx="4.5" ry="6.3"/><ellipse cx="189" cy="102" rx="4.5" ry="6.3"/>
+      </g>
+      <path class="sleep" d="M124 104q7 6 14 0M182 104q7 6 14 0" fill="none"/>
+      <path d="M150 111q4 9 10 1q6 8 10-1" stroke-width="3.4" fill="none"/>
+      <path d="M94 144C94 125 125 125 125 144C125 162 94 161 94 144Z M195 144C195 125 226 125 226 144C226 161 195 162 195 144Z" fill="white"/>
+    </g>
+    <use href="#tomato" transform="translate(196 36) rotate(18 16 16) scale(1.37)"/>
+  </svg>
+  <section class="card" aria-label="计时器">
+    <div class="modes" role="group" aria-label="计时模式">
+      <button aria-pressed="true" data-minutes="25">专注</button>
+      <button aria-pressed="false" data-minutes="5">短休息</button>
+      <button aria-pressed="false" data-minutes="15">长休息</button>
+    </div>
+    <div class="timer">
+      <svg viewBox="0 0 328 90" id="clock" role="timer" aria-label="25:00">
+        <g fill="none" stroke="currentColor" stroke-width="15" stroke-linejoin="round" stroke-linecap="round">
+          <path transform="translate(0 1)"/><path transform="translate(75 1)"/>
+          <path transform="translate(188 1)"/><path transform="translate(263 1)"/>
+        </g>
+        <g fill="var(--pink)"><circle cx="164" cy="29" r="8"/><circle cx="164" cy="64" r="8"/></g>
+      </svg>
+      <button id="edit" aria-label="修改时长" title="修改时长">
+        <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" fill="none">
+          <path d="M4 15 16 3Q17 2 18 3L21 6Q22 7 21 8L9 20 3 21Z M14 5 19 10"/>
+        </svg>
+      </button>
+    </div>
+    <div class="track" aria-hidden="true">
+      <div id="fill"><svg class="heart" viewBox="0 0 26 25"><path d="M13 23C11 21 1 15 1 8C1 1 9-1 13 5C17-1 25 1 25 8C25 15 15 21 13 23Z"/></svg></div>
+    </div>
+    <div class="controls">
+      <button id="sound" class="round" aria-label="结束提示音" aria-pressed="true" title="关闭提示音">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" aria-hidden="true">
+          <path d="M3 8.5h3L11 4q1-.6 1 .5v15q0 1-1 .5l-5-4.5H3q-1 0-1-1v-5q0-1 1-1Z"/>
+          <path class="waves" d="M16 8.5a5.5 5.5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>
+          <path class="mute" d="m16 9 6 6m-6 0 6-6"/>
+        </svg>
+      </button>
+      <button id="toggle">
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path id="play" d="M3 3.6Q3 0 6.1 1.8L17 8.3Q20 10 17 11.7L6.1 18.2Q3 20 3 16.4Z"/>
+          <path id="pause" stroke="currentColor" stroke-width="5" stroke-linecap="round" d="M5 4v12M15 4v12"/>
+        </svg>
+        <span>开始</span>
+      </button>
+      <button id="reset" class="round" aria-label="重置计时" title="重置计时">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.2" aria-hidden="true">
+          <path d="M3.5 4v6h6M4 9a8.5 8.5 0 1 1 .6 7.3"/>
+        </svg>
+      </button>
+    </div>
+    <div class="today" role="status">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><use href="#tomato"/></svg>
+      <span id="status">今日专注</span><strong id="count">0</strong>次
+    </div>
+  </section>
+</main>
+<dialog id="settings" aria-labelledby="settings-title">
+  <form id="duration-form">
+    <h2 id="settings-title"></h2>
+    <input id="minutes" type="number" inputmode="numeric" min="1" max="99" step="1" required aria-label="分钟数" aria-describedby="hint">
+    <p id="hint"></p>
+    <div class="actions">
+      <button type="button" id="cancel">取消</button>
+      <button type="submit">保存</button>
+    </div>
+  </form>
+</dialog>
+<script>
+const $ = selector => document.querySelector(selector);
+const modes = [...document.querySelectorAll('.modes button')];
+const validMinutes = n => Number.isInteger(n) && n >= 1 && n <= 99;
+const durations = modes.map((button, i) => {
+  try {
+    const saved = Number(localStorage.getItem('bunny-minutes-' + i));
+    if (validMinutes(saved)) return saved;
+  } catch {}
+  return Number(button.dataset.minutes);
+});
+const digits = [...document.querySelectorAll('#clock path')];
+const glyphs = [
+  'M32.5 8C15 8 8 24 8 44S15 80 32.5 80S57 64 57 44S50 8 32.5 8Z',
+  'M17 24L36 9V80',
+  'M10 25C17 0 56 3 55 28C55 44 29 59 9 79H57',
+  'M12 17C24 2 53 6 53 25C53 37 42 43 30 43C43 43 56 48 56 61C56 82 24 87 9 70',
+  'M47 80V9H41L7 58H58',
+  'M53 9H16L13 40C31 29 56 36 56 57C56 80 28 88 9 72',
+  'M49 10C26 1 8 22 8 52C8 90 57 88 57 57C57 31 23 28 9 50',
+  'M9 9H56L23 80',
+  'M32.5 43C4 43 5 8 32.5 8C60 8 61 43 32.5 43C0 43 0 80 32.5 80C65 80 65 43 32.5 43Z',
+  'M16 78C39 87 57 66 57 36C57 -2 8 0 8 31C8 57 42 60 56 38'
+];
+let mode = 0, duration = 1500000, remaining = duration;
+let deadline = 0, interval, audio, soundOn = true, finished = false;
+let today, count = 0;
+function updateCount(add = 0) {
+  const date = new Date().toDateString();
+  if (today !== date) {
+    today = date;
+    count = 0;
+    try {
+      const saved = JSON.parse(localStorage.getItem('bunny-focus'));
+      if (saved?.date === date) count = saved.count;
+    } catch {}
+  }
+  if (add) {
+    count += add;
+    try { localStorage.setItem('bunny-focus', JSON.stringify({date, count})); } catch {}
+  }
+  $('#count').textContent = count;
+}
+function enableAudio() {
+  if (!soundOn || !window.AudioContext) return;
+  try {
+    audio ??= new AudioContext();
+    audio.resume().catch(() => {});
+  } catch {}
+}
+function chime() {
+  if (!soundOn || !audio) return;
+  [659.25, 783.99, 1046.5].forEach((frequency, i) => {
+    const note = audio.createOscillator(), gain = audio.createGain();
+    const t = audio.currentTime + i * .18;
+    note.frequency.value = frequency;
+    gain.gain.setValueAtTime(0,t);
+    gain.gain.linearRampToValueAtTime(.15,t+.018);
+    gain.gain.exponentialRampToValueAtTime(.0001,t+.95);
+    note.connect(gain).connect(audio.destination);
+    note.start(t);
+    note.stop(t+1);
+  });
+}
+function render() {
+  const seconds = Math.ceil(remaining / 1000);
+  const pad = n => String(n).padStart(2,'0');
+  const time = pad(Math.floor(seconds / 60)) + ':' + pad(seconds % 60);
+  const label = modes[mode].textContent;
+  document.title = finished ? label + '结束 · 粉白番茄钟' : time + ' · ' + label;
+  $('#clock').setAttribute('aria-label', time);
+  $('#edit').disabled = !!deadline;
+  time.replace(':','').split('').forEach((n,i) => digits[i].setAttribute('d', glyphs[n]));
+  $('#fill').style.width = (remaining / duration * 100) + '%';
+  $('main').classList.toggle('running', !!deadline);
+  $('main').classList.toggle('break', mode > 0);
+  $('#toggle span').textContent = deadline ? '暂停' : finished ? (mode ? '开始专注' : '开始休息') : remaining < duration ? '继续' : '开始';
+  $('#status').textContent = finished ? label + '结束 · 今日专注' : '今日专注';
+}
+function stop() {
+  clearInterval(interval);
+  deadline = 0;
+}
+function reset(index) {
+  stop();
+  mode = index;
+  modes.forEach((button,i) => button.setAttribute('aria-pressed', i === mode));
+  remaining = duration = durations[mode] * 60000;
+  finished = false;
+  render();
+}
+function tick() {
+  if (!deadline) return;
+  remaining = Math.max(0, deadline - Date.now());
+  if (!remaining) {
+    stop();
+    finished = true;
+    updateCount(mode === 0 ? 1 : 0);
+    chime();
+  }
+  render();
+}
+function toggle() {
+  if (deadline) {
+    tick();
+    stop();
+  } else {
+    if (finished) reset(mode === 0 ? 1 : 0);
+    enableAudio();
+    deadline = Date.now() + remaining;
+    interval = setInterval(tick, 250);
+  }
+  render();
+}
+modes.forEach((button,i) => button.onclick = () => { if (i !== mode) reset(i); });
+const settings = $('#settings');
+const minutes = $('#minutes');
+$('#edit').onclick = () => {
+  const current = modes[mode];
+  $('#settings-title').textContent = current.textContent + '时长';
+  $('#hint').textContent = '1–99 分钟 · 默认 ' + current.dataset.minutes + ' 分钟';
+  if (!finished && remaining < duration) $('#hint').textContent += '。修改后将重新计时。';
+  minutes.value = durations[mode];
+  settings.showModal();
+  minutes.select();
+};
+$('#cancel').onclick = () => settings.close();
+$('#duration-form').onsubmit = event => {
+  event.preventDefault();
+  const value = minutes.valueAsNumber;
+  if (!validMinutes(value)) return;
+  settings.close();
+  if (value === durations[mode]) return;
+  durations[mode] = value;
+  try { localStorage.setItem('bunny-minutes-' + mode, String(value)); } catch {}
+  reset(mode);
+};
+$('#toggle').onclick = toggle;
+$('#reset').onclick = () => reset(mode);
+$('#sound').onclick = () => {
+  soundOn = !soundOn;
+  $('#sound').classList.toggle('silent', !soundOn);
+  $('#sound').setAttribute('aria-pressed',soundOn);
+  $('#sound').title = soundOn ? '关闭提示音' : '开启提示音';
+  enableAudio();
+};
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) { updateCount(); tick(); }
+});
+document.addEventListener('keydown', event => {
+  if (event.code === 'Space' && !settings.open && event.target === document.body) {
+    event.preventDefault();
+    if (!event.repeat) toggle();
+  }
+});
+updateCount();
+reset(0);
+</script>
+</body>
+</html>
